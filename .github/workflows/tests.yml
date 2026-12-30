@@ -42,7 +42,7 @@ jobs:
 
       # Testbench 10 is for Laravel 12, and Testbench 11 for Laravel 13.
       - name: Choose the Laravel version
-        run: composer require --dev "orchestra/testbench:^${{ matrix.laravel - 2 }}.0" --no-update
+        run: composer require --dev "orchestra/testbench:^${{ matrix.laravel == 13 && 11 || 10 }}.0" --no-update
 
       - name: Install the newest versions
         if: ${{ !matrix.lowest }}
