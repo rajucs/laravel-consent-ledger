@@ -36,10 +36,18 @@ composer require rajucs/laravel-consent-ledger
 php artisan migrate
 ```
 
+Then add three components to your layout:
+
 ```blade
-<head>   <x-consent::scripts />  </head>
-<body>   <x-consent::banner />
-         <x-consent::preferences />
+<head>
+    <x-consent::scripts />
+</head>
+<body>
+    <x-consent::banner />
+    <x-consent::preferences />
+
+    {{-- your page --}}
+</body>
 ```
 
 Put the banner right after `<body>`, so keyboard users reach it first.
@@ -116,6 +124,33 @@ Run it on a schedule, and **keep the last hash somewhere outside the database**.
 Schedule::command('consent:verify')->daily();
 ```
 
+### If the chain is broken
+
+```console
+$ php artisan consent:verify
+Broken at row 2: its contents were changed after it was written.
+Rows before it that passed: 1
+```
+
+The command exits with a failure code, so your scheduler or monitoring can alert you. It stops at the
+first broken link, and new choices are still recorded meanwhile.
+
+Do not repair rows by hand: that hides what happened. Keep a copy of the table, find out who or what
+wrote to the database, and compare with a backup. The package has no command that rebuilds the chain.
+
+## Reading the records
+
+```php
+use Rajucs\ConsentLedger\Models\ConsentRecord;
+
+ConsentRecord::latest('id')->take(20)->get();
+
+// one visitor's history; the id is in their `consent` cookie
+ConsentRecord::where('visitor_id', $visitorId)->orderBy('id')->get();
+```
+
+There is no admin screen.
+
 ## What is stored
 
 A random visitor id, the action, the categories, the policy version and the time. No name, no user
@@ -125,6 +160,17 @@ count as personal data.
 
 The browser gets one cookie, `consent`, holding the visitor id, policy version and categories.
 JavaScript reads it, so it is not encrypted.
+
+## Troubleshooting
+
+| What you see | What to check |
+|---|---|
+| No banner | You may have chosen already: try a private window. Check that `<x-consent::scripts />` is in `<head>` and that `/consent/script` loads. With cached routes, run `php artisan route:clear` |
+| "Choose" does nothing | `<x-consent::preferences />` is missing from the page |
+| A marked script never runs | It needs both `type="text/plain"` and `data-consent`, and the name must be a key in `config/consent.php` |
+| A script runs before consent | It is not marked, or something else adds it, such as a tag manager that is not itself marked |
+| "We could not save your choice" | See the status of `POST /consent` in the browser's network tab. 429 is the rate limit; for 500, read the Laravel log and check that you ran `php artisan migrate` |
+| Old text or markup after an upgrade | You published the views or translations. Compare your copies with the new ones |
 
 ## Limits
 
