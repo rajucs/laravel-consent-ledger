@@ -42,9 +42,7 @@ class ParallelWritesTest extends TestCase
     }
 
     // The second case is a host app that saves consent inside its own
-    // transaction, after it has already read something. MariaDB 11.6 and newer
-    // then refuses the write if someone else wrote in between, so the host has
-    // to retry its transaction. Many attempts, because eight processes compete.
+    // transaction, after it has already read something.
     #[TestWith([false])]
     #[TestWith([true])]
     public function test_no_record_is_lost(bool $insideTransaction): void
@@ -91,7 +89,7 @@ class ParallelWritesTest extends TestCase
                     ? DB::transaction(function () use ($append) {
                         ConsentRecord::count();
                         $append();
-                    }, attempts: 100)
+                    })
                     : $append();
             }
         } catch (Throwable $e) {

@@ -62,7 +62,7 @@ jobs:
 
   # SQLite runs one writer at a time, so it cannot show write conflicts.
   databases:
-    name: ${{ matrix.image }}
+    name: ${{ matrix.image }} (${{ matrix.driver }} driver)
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -74,6 +74,8 @@ jobs:
           - { image: 'mariadb:11.4', driver: mariadb, port: 3306 }
           - { image: 'mariadb:11.8', driver: mariadb, port: 3306 }
           - { image: 'mariadb:12.3', driver: mariadb, port: 3306 }
+          # Many apps reach MariaDB through the mysql driver.
+          - { image: 'mariadb:11.8', driver: mysql, port: 3306 }
           - { image: 'postgres:15', driver: pgsql, port: 5432 }
           - { image: 'postgres:18', driver: pgsql, port: 5432 }
 
@@ -90,7 +92,7 @@ jobs:
           POSTGRES_PASSWORD: password
         ports: ['${{ matrix.port }}:${{ matrix.port }}']
         options: >-
-          --health-cmd="${{ matrix.driver == 'pgsql' && 'pg_isready' || (matrix.driver == 'mysql' && 'mysqladmin ping -h 127.0.0.1 -ppassword' || 'healthcheck.sh --connect --innodb_initialized') }}"
+          --health-cmd="${{ matrix.driver == 'pgsql' && 'pg_isready' || (startsWith(matrix.image, 'mysql') && 'mysqladmin ping -h 127.0.0.1 -ppassword' || 'healthcheck.sh --connect --innodb_initialized') }}"
           --health-interval=5s --health-retries=30
 
     steps:

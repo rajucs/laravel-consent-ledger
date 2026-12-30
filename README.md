@@ -141,9 +141,6 @@ JavaScript reads it, so it is not encrypted.
 - **All writes queue** on one row. Fine for ordinary traffic; not load-tested.
 - **Behind a proxy or load balancer,** set up Laravel's trusted proxies, or all visitors share one
   rate limit.
-- **Your own transactions:** if you call `Consent::record()` inside one, use
-  `DB::transaction($callback, attempts: 5)`. MariaDB 11.6 and newer rejects a write when another
-  landed after your transaction started reading.
 - **Not tested** with Safari, Firefox or a real screen reader.
 
 ## How it was built
