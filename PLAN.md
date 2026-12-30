@@ -19,6 +19,7 @@ PHP 8.2 security support ends 31 Dec 2026. It stays because the brief says 8.2+.
     src/Facades/Consent.php            static access to Consent
     src/Models/ConsentRecord.php       refuses update and delete
     src/Http/ConsentController.php
+    src/Http/AssetController.php       serves the JS and CSS
     src/Http/StoreConsentRequest.php
     src/Events/{ConsentGiven,ConsentChanged,ConsentWithdrawn}.php
     src/Console/VerifyCommand.php
@@ -48,7 +49,7 @@ The hash covers the real columns, so editing any of them is detected.
 - Blade: `<x-consent::scripts />`, `<x-consent::banner />`, `<x-consent::preferences />`
 - HTML: `<script type="text/plain" data-consent="analytics">`; any element with `data-consent-open` reopens the dialog
 - PHP: `Consent::allows('analytics')`, `Consent::record([...])`, `Consent::withdraw()`
-- HTTP: `POST /consent`, `DELETE /consent` (web middleware, CSRF, rate-limited)
+- HTTP: `POST /consent`, `DELETE /consent` (web middleware, CSRF, rate-limited); `GET /consent/script`, `/style`, `/token`
 - Events: `ConsentGiven`, `ConsentChanged`, `ConsentWithdrawn`
 - Command: `php artisan consent:verify`, which reports the first broken row, or the row count and last hash
 - Config: categories (`necessary` is always on), policy version, cookie name and lifetime, rate limit, IP hashing

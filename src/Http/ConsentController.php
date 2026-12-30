@@ -23,6 +23,12 @@ class ConsentController
         return $record === null ? response()->noContent() : $this->respond($record);
     }
 
+    // The web middleware adds a fresh CSRF cookie to this empty response.
+    public function token(): Response
+    {
+        return response()->noContent();
+    }
+
     private function respond(ConsentRecord $record): JsonResponse
     {
         return new JsonResponse([

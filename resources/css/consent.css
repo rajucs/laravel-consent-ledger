@@ -1,0 +1,121 @@
+/* Change these variables to match your site. */
+.consent {
+    --consent-bg: #fff;
+    --consent-text: #1a1d21;
+    --consent-muted: #52585f;
+    --consent-border: #d5d9de;
+    --consent-accent: #1d4ed8;
+    --consent-accent-text: #fff;
+
+    box-sizing: border-box;
+    color: var(--consent-text);
+    font: 16px/1.5 system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+    .consent {
+        --consent-bg: #1c1f24;
+        --consent-text: #f1f3f5;
+        --consent-muted: #b4bac2;
+        --consent-border: #41474f;
+        --consent-accent: #8ab4ff;
+        --consent-accent-text: #0b1220;
+    }
+}
+
+.consent *, .consent *::before, .consent *::after { box-sizing: border-box; }
+.consent[hidden], .consent [hidden] { display: none; }
+.consent h2 { margin: 0 0 .5rem; font-size: 1.15rem; line-height: 1.3; }
+.consent p { margin: 0 0 .5rem; }
+.consent a { color: var(--consent-accent); }
+.consent :focus-visible, .consent:focus-visible { outline: 3px solid var(--consent-accent); outline-offset: 2px; }
+
+.consent-banner {
+    position: fixed;
+    inset: auto 1rem 1rem 1rem;
+    z-index: 2147483000;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    max-width: 64rem;
+    max-height: calc(100vh - 2rem);
+    overflow: auto;
+    margin-inline: auto;
+    padding: 1.25rem;
+    background: var(--consent-bg);
+    border: 1px solid var(--consent-border);
+    border-radius: .75rem;
+    box-shadow: 0 .5rem 2rem rgb(0 0 0 / .2);
+}
+
+.consent-text { flex: 1 1 22rem; }
+.consent-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+.consent button { font: inherit; cursor: pointer; min-height: 44px; }
+.consent button:disabled { cursor: wait; opacity: .6; }
+
+/* Accept and reject share one style on purpose. */
+.consent-button {
+    padding: .5rem 1.25rem;
+    border: 2px solid var(--consent-accent);
+    border-radius: .5rem;
+    background: var(--consent-accent);
+    color: var(--consent-accent-text);
+    font-weight: 600 !important;
+}
+
+.consent-button-outline { background: transparent; color: var(--consent-accent); }
+
+.consent-link {
+    padding: .5rem .75rem;
+    border: 0;
+    background: none;
+    color: var(--consent-text);
+    text-decoration: underline;
+}
+
+.consent-launcher {
+    position: fixed;
+    left: 1rem;
+    bottom: 1rem;
+    z-index: 2147482000;
+    padding: .5rem 1rem;
+    min-height: 44px;
+    cursor: pointer;
+    border: 1px solid var(--consent-border);
+    border-radius: 2rem;
+    background: var(--consent-bg);
+    box-shadow: 0 .25rem 1rem rgb(0 0 0 / .15);
+    font-size: .875rem !important;
+}
+
+.consent-dialog {
+    width: min(34rem, calc(100vw - 2rem));
+    max-height: calc(100vh - 2rem);
+    padding: 1.5rem;
+    background: var(--consent-bg);
+    border: 1px solid var(--consent-border);
+    border-radius: .75rem;
+}
+
+.consent-dialog::backdrop { background: rgb(0 0 0 / .55); }
+.consent-dialog-head { display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
+.consent-close { min-width: 44px; border: 0; background: none; color: inherit; font-size: 1.75rem !important; }
+
+.consent-categories { list-style: none; margin: 1rem 0; padding: 0; }
+.consent-categories li { border-top: 1px solid var(--consent-border); padding: .5rem 0; }
+.consent-categories label { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 44px; font-weight: 600; }
+.consent-categories input { width: 1.4rem; height: 1.4rem; flex: none; accent-color: var(--consent-accent); }
+.consent-categories p, .consent-categories small { color: var(--consent-muted); font-weight: 400; }
+
+.consent-error { color: #c02626; font-weight: 600; }
+.consent-error:empty { display: none; }
+@media (prefers-color-scheme: dark) { .consent-error { color: #ff9b9b; } }
+
+.consent-sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 34rem) {
+    .consent-banner { inset: auto .5rem .5rem .5rem; }
+    .consent-actions { width: 100%; flex-direction: column; }
+}

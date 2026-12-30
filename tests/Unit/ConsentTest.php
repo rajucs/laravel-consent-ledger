@@ -75,6 +75,16 @@ class ConsentTest extends TestCase
         Event::assertDispatchedTimes(ConsentWithdrawn::class, 1);
     }
 
+    public function test_rejecting_again_after_a_withdrawal_adds_nothing(): void
+    {
+        Consent::record(['analytics' => true]);
+        Consent::withdraw();
+
+        $this->assertSame('withdrawn', Consent::record([])->action);
+        $this->assertSame(2, ConsentRecord::count());
+        $this->assertSame('given', Consent::record(['analytics' => true])->action);
+    }
+
     public function test_there_is_nothing_to_withdraw_without_a_choice(): void
     {
         $this->assertNull(Consent::withdraw());

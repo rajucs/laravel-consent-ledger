@@ -68,7 +68,7 @@ class Consent
         $categories = $this->normalise($categories);
         $last = $this->lastRecord($visitorId);
 
-        if ($last !== null && $last->action !== 'withdrawn' && $this->matches($last, $categories)) {
+        if ($last !== null && $this->matches($last, $categories)) {
             return $this->remember($last);
         }
 

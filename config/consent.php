@@ -9,7 +9,7 @@ return [
     'categories' => [
         'necessary' => [
             'label' => 'Necessary',
-            'description' => 'Needed for the site to work. Always on.',
+            'description' => 'Needed for the site to work.',
         ],
         'analytics' => [
             'label' => 'Analytics',
@@ -20,6 +20,9 @@ return [
             'description' => 'Used to show and measure advertising.',
         ],
     ],
+
+    // Shown as a link in the banner. Leave null for no link.
+    'policy_url' => null,
 
     // Raise this when your policy changes. Visitors are asked again.
     'policy_version' => 1,
