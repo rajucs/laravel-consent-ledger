@@ -1,0 +1,42 @@
+{
+    "name": "rajucs/laravel-consent-ledger",
+    "description": "Cookie consent for Laravel: blocks third-party scripts until the visitor agrees and keeps a hash-chained record of each choice.",
+    "keywords": ["laravel", "cookie-consent", "consent", "privacy"],
+    "type": "library",
+    "license": "MIT",
+    "authors": [
+        { "name": "Arman Hossain" }
+    ],
+    "require": {
+        "php": "^8.2",
+        "illuminate/console": "^12.0|^13.0",
+        "illuminate/database": "^12.0|^13.0",
+        "illuminate/http": "^12.0|^13.0",
+        "illuminate/support": "^12.0|^13.0"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.0",
+        "laravel/pint": "^1.0",
+        "orchestra/testbench": "^10.0|^11.0",
+        "phpunit/phpunit": "^11.5|^12.0"
+    },
+    "autoload": {
+        "psr-4": { "Rajucs\\ConsentLedger\\": "src/" }
+    },
+    "autoload-dev": {
+        "psr-4": { "Rajucs\\ConsentLedger\\Tests\\": "tests/" }
+    },
+    "extra": {
+        "laravel": {
+            "providers": ["Rajucs\\ConsentLedger\\ConsentServiceProvider"]
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "lint": "pint --test",
+        "analyse": "phpstan analyse"
+    },
+    "config": { "sort-packages": true },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
