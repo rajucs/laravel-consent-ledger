@@ -7,3 +7,4 @@ parameters:
         - src
         - config
         - database
+        - routes

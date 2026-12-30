@@ -2,7 +2,10 @@
 
 namespace Rajucs\ConsentLedger;
 
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Rajucs\ConsentLedger\Console\VerifyCommand;
 
@@ -19,6 +22,11 @@ class ConsentServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+
+        RateLimiter::for('consent-ledger', fn (Request $request) => Limit::perMinute((int) config('consent.rate_limit'))
+            ->by((string) $request->ip()));
+
+        $this->loadRoutesFrom(__DIR__.'/../routes/consent.php');
 
         // JavaScript has to read this cookie.
         EncryptCookies::except((string) config('consent.cookie.name'));
