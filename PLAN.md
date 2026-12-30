@@ -3,7 +3,7 @@
 A small package that blocks third-party scripts until the visitor agrees, and keeps a
 tamper-evident record of each choice. It is not legal advice.
 
-**Supported:** Laravel 12 (PHP 8.2+, security fixes until 24 Feb 2027) and Laravel 13 (PHP 8.3+).
+**Supported:** Laravel 12 (PHP 8.2 to 8.5, security fixes until 24 Feb 2027) and Laravel 13 (PHP 8.3 to 8.6).
 PHP 8.2 security support ends 31 Dec 2026. It stays because the brief says 8.2+.
 
 ## Files
