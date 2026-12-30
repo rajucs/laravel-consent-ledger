@@ -17,7 +17,7 @@ abstract class TestCase extends Testbench
 
     protected function defineEnvironment($app): void
     {
-        $app['config']->set('database.default', 'testing');
+        $app['config']->set('database.default', getenv('DB_CONNECTION') ?: 'testing');
         $app['config']->set('app.key', 'base64:'.base64_encode(str_repeat('k', 32)));
     }
 }

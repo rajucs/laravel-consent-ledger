@@ -20,7 +20,7 @@ class ConsentRoutesTest extends TestCase
 
         $record = ConsentRecord::sole();
 
-        $response->assertPlainCookie('consent', $this->cookieValue($record->visitor_id, $record->categories));
+        $response->assertPlainCookie('consent', $this->cookieValue($record->visitor_id, ['necessary' => true, 'analytics' => true, 'marketing' => false]));
     }
 
     public function test_an_empty_choice_rejects_everything_optional(): void

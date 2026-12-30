@@ -60,6 +60,61 @@ jobs:
 
       - run: vendor/bin/phpunit
 
+  # SQLite runs one writer at a time, so it cannot show write conflicts.
+  databases:
+    name: MySQL and PostgreSQL
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: consent
+          MYSQL_ROOT_PASSWORD: password
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping -h 127.0.0.1 -ppassword" --health-interval=5s --health-retries=20
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: consent
+          POSTGRES_PASSWORD: password
+        ports: ['5432:5432']
+        options: --health-cmd="pg_isready" --health-interval=5s --health-retries=20
+
+    env:
+      DB_HOST: 127.0.0.1
+      DB_DATABASE: consent
+      DB_PASSWORD: password
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.4'
+          extensions: pdo_mysql, pdo_pgsql, pcntl, posix
+          coverage: none
+
+      - run: composer update --prefer-dist --no-interaction --no-progress
+
+      # --fail-on-skipped makes sure the parallel write test really ran.
+      - name: MySQL
+        run: vendor/bin/phpunit --fail-on-skipped
+        env:
+          DB_CONNECTION: mysql
+          DB_PORT: 3306
+          DB_USERNAME: root
+
+      - name: PostgreSQL
+        if: ${{ !cancelled() }}
+        run: vendor/bin/phpunit --fail-on-skipped
+        env:
+          DB_CONNECTION: pgsql
+          DB_PORT: 5432
+          DB_USERNAME: postgres
+
   quality:
     name: Pint, PHPStan, audit
     runs-on: ubuntu-latest

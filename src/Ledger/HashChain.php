@@ -31,7 +31,9 @@ class HashChain
             (clone $head)->update(['hash' => $connection->raw('hash')]);
 
             $record = new ConsentRecord($data);
-            $record->previous_hash = (string) (clone $head)->value('hash');
+            // A locking read, because a plain one can return an old value on
+            // MySQL when the caller already has a transaction open.
+            $record->previous_hash = (string) (clone $head)->lockForUpdate()->value('hash');
             $record->created_at = now()->startOfSecond();
             $record->hash = $this->hashOf($record);
             $record->save();

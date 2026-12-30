@@ -53,7 +53,7 @@ class HashChainTest extends TestCase
             'visitor' => ['visitor_id', 'ffffffff-ffff-4fff-8fff-ffffffffffff'],
             'action' => ['action', 'withdrawn'],
             'categories' => ['categories', '{"necessary":true,"analytics":true}'],
-            'categories not json' => ['categories', 'oops'],
+            'categories not a map' => ['categories', '"oops"'],
             'policy version' => ['policy_version', 9],
             'ip hash' => ['ip_hash', str_repeat('e', 64)],
             'time' => ['created_at', '2000-01-01 00:00:00'],

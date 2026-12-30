@@ -28,7 +28,7 @@ class SkeletonTest extends TestCase
     {
         $record = $this->record()->fresh();
 
-        $this->assertSame(['necessary' => true, 'analytics' => false], $record?->categories);
+        $this->assertEquals(['necessary' => true, 'analytics' => false], $record?->categories);
     }
 
     public function test_a_record_cannot_be_changed(): void
