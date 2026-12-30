@@ -2,6 +2,7 @@
 
 namespace Rajucs\ConsentLedger\Ledger;
 
+use Closure;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\MySqlConnection;
 use Rajucs\ConsentLedger\Models\ConsentRecord;
@@ -25,48 +26,55 @@ class HashChain
     {
         $connection = (new ConsentRecord)->getConnection();
 
-        return $connection->transaction(function () use ($connection, $data): ConsentRecord {
-            $record = new ConsentRecord($data);
-            $record->previous_hash = $this->lockHead($connection);
-            $record->created_at = now()->startOfSecond();
-            $record->hash = $this->hashOf($record);
-            $record->save();
+        return $connection->transaction(
+            fn (): ConsentRecord => $this->readingLatest($connection, function () use ($connection, $data): ConsentRecord {
+                $head = $connection->table(self::HEAD_TABLE)->where('id', 1);
 
-            $connection->table(self::HEAD_TABLE)->where('id', 1)->update(['hash' => $record->hash]);
+                // Write before reading: this locks the row until we commit, on
+                // every database, so only one request extends the chain at a time.
+                (clone $head)->update(['hash' => $connection->raw('hash')]);
 
-            return $record;
-        }, attempts: 5);
+                $record = new ConsentRecord($data);
+                // A locking read, because a plain one can return an old value on
+                // MySQL when the caller already has a transaction open.
+                $record->previous_hash = (string) (clone $head)->lockForUpdate()->value('hash');
+                $record->created_at = now()->startOfSecond();
+                $record->hash = $this->hashOf($record);
+                $record->save();
+
+                $head->update(['hash' => $record->hash]);
+
+                return $record;
+            }),
+            attempts: 5,
+        );
     }
 
     /**
-     * Lock the head row until we commit, so only one request extends the chain
-     * at a time, and return the newest hash.
+     * MariaDB can refuse to write a row that changed after the caller's
+     * transaction began (error 1020). Appending needs the newest head row, so
+     * switch that check off while we append, then put it back.
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $append
+     * @return T
      */
-    private function lockHead(ConnectionInterface $connection): string
+    private function readingLatest(ConnectionInterface $connection, Closure $append): mixed
     {
-        // MariaDB can refuse to write a row that changed after the caller's
-        // transaction began (error 1020). Appending needs the newest row, so
-        // switch that check off for these two queries only.
         $strict = $connection instanceof MySqlConnection && $connection->isMaria()
             && ($connection->selectOne("show variables like 'innodb_snapshot_isolation'")->Value ?? null) === 'ON';
 
-        if ($strict) {
-            $connection->statement('set session innodb_snapshot_isolation = off');
+        if (! $strict) {
+            return $append();
         }
 
+        $connection->statement('set session innodb_snapshot_isolation = off');
+
         try {
-            $head = $connection->table(self::HEAD_TABLE)->where('id', 1);
-
-            // Write first: this takes the lock on every database.
-            (clone $head)->update(['hash' => $connection->raw('hash')]);
-
-            // A locking read, because a plain one can return an old value on
-            // MySQL when the caller already has a transaction open.
-            return (string) $head->lockForUpdate()->value('hash');
+            return $append();
         } finally {
-            if ($strict) {
-                $connection->statement('set session innodb_snapshot_isolation = on');
-            }
+            $connection->statement('set session innodb_snapshot_isolation = on');
         }
     }
 
