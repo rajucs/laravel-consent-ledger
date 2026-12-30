@@ -60,6 +60,10 @@ class Consent
      * Record a choice. Categories that are missing or not exactly true are off.
      * Submitting the same choice again adds no row and fires no event.
      *
+     * If you call this inside your own transaction, let that transaction retry:
+     * DB::transaction($callback, attempts: 5). MariaDB 11.6 and newer rejects
+     * the write when another one landed after your transaction started reading.
+     *
      * @param  array<array-key, mixed>  $categories
      */
     public function record(array $categories): ConsentRecord
