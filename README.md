@@ -1,11 +1,18 @@
-# Laravel Consent Ledger
+<h1><img src="art/header.svg" alt="Laravel Consent Ledger: scripts wait for a yes, and every choice is chained to the one before"></h1>
+
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#how-the-hash-chain-works">How the chain works</a> ·
+  <a href="#troubleshooting">Troubleshooting</a> ·
+  <a href="#limits">Limits</a>
+</p>
 
 Cookie consent for Laravel. It blocks the third-party scripts you mark until the visitor agrees, and
 keeps a hash-chained record of each choice.
 
 It does not make your site compliant with any law, and nothing here is legal advice.
 
-![The consent banner with Accept all, Reject all and Choose](art/banner.png)
+![The consent banner with Accept all, Reject all and Choose, and the preferences dialog in light and dark mode](art/screens.png)
 
 ## What it does
 
@@ -102,6 +109,8 @@ The routes are `POST /consent` and `DELETE /consent`, with CSRF protection and a
 10 requests a minute per IP address.
 
 ## How the hash chain works
+
+![Each row stores the hash of the row before it. When row 2 is edited, its contents no longer match its hash and the check stops there](art/chain.svg)
 
 Each row in `consent_records` stores:
 
