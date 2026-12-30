@@ -62,29 +62,36 @@ jobs:
 
   # SQLite runs one writer at a time, so it cannot show write conflicts.
   databases:
-    name: MySQL and PostgreSQL
+    name: ${{ matrix.image }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { image: 'mysql:8.4', driver: mysql, port: 3306 }
+          - { image: 'mysql:9.7', driver: mysql, port: 3306 }
+          - { image: 'mariadb:10.11', driver: mariadb, port: 3306 }
+          - { image: 'mariadb:11.4', driver: mariadb, port: 3306 }
+          - { image: 'mariadb:11.8', driver: mariadb, port: 3306 }
+          - { image: 'mariadb:12.3', driver: mariadb, port: 3306 }
+          - { image: 'postgres:15', driver: pgsql, port: 5432 }
+          - { image: 'postgres:18', driver: pgsql, port: 5432 }
 
     services:
-      mysql:
-        image: mysql:8.4
+      database:
+        image: ${{ matrix.image }}
+        # Each image reads its own variables and ignores the others.
         env:
           MYSQL_DATABASE: consent
           MYSQL_ROOT_PASSWORD: password
-        ports: ['3306:3306']
-        options: --health-cmd="mysqladmin ping -h 127.0.0.1 -ppassword" --health-interval=5s --health-retries=20
-      postgres:
-        image: postgres:17
-        env:
+          MARIADB_DATABASE: consent
+          MARIADB_ROOT_PASSWORD: password
           POSTGRES_DB: consent
           POSTGRES_PASSWORD: password
-        ports: ['5432:5432']
-        options: --health-cmd="pg_isready" --health-interval=5s --health-retries=20
-
-    env:
-      DB_HOST: 127.0.0.1
-      DB_DATABASE: consent
-      DB_PASSWORD: password
+        ports: ['${{ matrix.port }}:${{ matrix.port }}']
+        options: >-
+          --health-cmd="${{ matrix.driver == 'pgsql' && 'pg_isready' || (matrix.driver == 'mysql' && 'mysqladmin ping -h 127.0.0.1 -ppassword' || 'healthcheck.sh --connect --innodb_initialized') }}"
+          --health-interval=5s --health-retries=30
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -100,20 +107,14 @@ jobs:
       - run: composer update --prefer-dist --no-interaction --no-progress
 
       # --fail-on-skipped makes sure the parallel write test really ran.
-      - name: MySQL
-        run: vendor/bin/phpunit --fail-on-skipped
+      - run: vendor/bin/phpunit --fail-on-skipped
         env:
-          DB_CONNECTION: mysql
-          DB_PORT: 3306
-          DB_USERNAME: root
-
-      - name: PostgreSQL
-        if: ${{ !cancelled() }}
-        run: vendor/bin/phpunit --fail-on-skipped
-        env:
-          DB_CONNECTION: pgsql
-          DB_PORT: 5432
-          DB_USERNAME: postgres
+          DB_CONNECTION: ${{ matrix.driver }}
+          DB_HOST: 127.0.0.1
+          DB_PORT: ${{ matrix.port }}
+          DB_DATABASE: consent
+          DB_USERNAME: ${{ matrix.driver == 'pgsql' && 'postgres' || 'root' }}
+          DB_PASSWORD: password
 
   quality:
     name: Pint, PHPStan, audit
