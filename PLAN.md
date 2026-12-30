@@ -15,6 +15,8 @@ PHP 8.2 security support ends 31 Dec 2026. It stays because the brief says 8.2+.
     src/ConsentServiceProvider.php
     src/Consent.php                    read and record consent
     src/Ledger/HashChain.php           append and verify
+    src/Ledger/VerificationResult.php  result of a check
+    src/Facades/Consent.php            static access to Consent
     src/Models/ConsentRecord.php       refuses update and delete
     src/Http/ConsentController.php
     src/Http/StoreConsentRequest.php
@@ -37,7 +39,8 @@ PHP 8.2 security support ends 31 Dec 2026. It stays because the brief says 8.2+.
 | previous_hash | char(64), **unique** | 64 zeros for the first row |
 | hash | char(64), unique | SHA-256 of all columns above except id, plus created_at |
 
-The unique `previous_hash` stops two simultaneous requests from forking the chain. The loser retries.
+A one-row table, `consent_chain_head`, holds the newest hash. Writers lock it, so simultaneous requests
+queue. The unique `previous_hash` is a second guard against forking.
 The hash covers the real columns, so editing any of them is detected.
 
 ## Public API
@@ -54,7 +57,7 @@ Accept and Reject are the same style of button, side by side, on the first scree
 
 ## Known limits (go in the README)
 
-- Deleting the newest rows, or rewriting the whole chain, is only detected if you saved an earlier last hash elsewhere.
+- Deleting the newest rows and also rewinding the head, or rewriting the whole chain, is only detected if you saved an earlier last hash elsewhere.
 - Withdrawing reloads the page. It cannot undo scripts that already ran or delete third-party cookies.
 - Only tags you mark are blocked. Nothing is detected automatically.
 - Rows are never deleted, so there is no pruning or erasure tool.
