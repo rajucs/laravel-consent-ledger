@@ -72,6 +72,17 @@ Then mark each script that needs consent. Add `type="text/plain"` and name the c
 
 For a module script, add `data-type="module"`. **A script without the mark is not blocked.**
 
+## Try the demo
+
+```bash
+git clone https://github.com/rajucs/laravel-consent-ledger
+cd laravel-consent-ledger/demo
+composer setup
+php artisan serve
+```
+
+It shows a blocked script being released, the records as they chain, and what the check says after a row is edited. See [demo/README.md](demo/README.md).
+
 ## Settings
 
 ```bash
